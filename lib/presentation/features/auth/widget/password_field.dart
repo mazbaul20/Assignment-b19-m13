@@ -1,28 +1,33 @@
 import 'package:flutter/material.dart';
+import '../../../../core/constants/app_colors.dart';
 
 class PasswordField extends StatefulWidget {
   PasswordField({
     super.key,
     required this.passwordController,
-    required this.obscurePassword,
+    required this.hintText,
+    this.initialObscure = true,
   });
 
   final TextEditingController passwordController;
-  late bool obscurePassword;
+  final String hintText;
+  final bool initialObscure;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
 }
 
 class _PasswordFieldState extends State<PasswordField> {
+  bool? _obscurePassword;
+  bool get _isObscured => _obscurePassword ?? widget.initialObscure;
+
   @override
   Widget build(BuildContext context) {
-    const primaryPurple = Color(0xFF5442F5);
     return TextFormField(
       controller: widget.passwordController,
-      obscureText: widget.obscurePassword,
+      obscureText: _isObscured,
       decoration: InputDecoration(
-        hintText: 'Password',
+        hintText: widget.hintText,
         hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 15),
         prefixIcon: const Icon(
           Icons.lock_outline_rounded,
@@ -32,11 +37,11 @@ class _PasswordFieldState extends State<PasswordField> {
         suffixIcon: IconButton(
           onPressed: () {
             setState(() {
-              widget.obscurePassword = !widget.obscurePassword;
+              _obscurePassword = !_isObscured;
             });
           },
           icon: Icon(
-            widget.obscurePassword
+            _isObscured
                 ? Icons.visibility_off_outlined
                 : Icons.visibility_outlined,
           ),
@@ -55,7 +60,7 @@ class _PasswordFieldState extends State<PasswordField> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: primaryPurple, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
       ),
     );

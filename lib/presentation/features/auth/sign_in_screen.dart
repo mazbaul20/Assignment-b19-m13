@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
+import 'sign_up_screen.dart';
 import 'widget/email_field.dart';
 import 'widget/password_field.dart';
 
@@ -15,7 +16,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
+  final bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -70,12 +71,13 @@ class _SignInScreenState extends State<SignInScreen> {
                   const SizedBox(height: 32),
                   EmailField(
                     emailController: _emailController,
-                    primaryPurple: primaryPurple,
+                    icon: Icons.mail_outline_rounded,
+                    hintText: 'Email Address',
                   ),
                   const SizedBox(height: 14),
                   PasswordField(
                     passwordController: _passwordController,
-                    obscurePassword: _obscurePassword,
+                    hintText: 'Password',
                   ),
                   const SizedBox(height: 18),
                   SizedBox(
@@ -145,10 +147,9 @@ class _SignInScreenState extends State<SignInScreen> {
                         children: [
                           Image.asset(
                             'assets/images/google-logo.png',
-                            width: 55,
+                            width: 52,
                             height: 55,
                           ),
-                          const SizedBox(width: 10),
                           const Text(
                             'Continue with Google',
                             style: TextStyle(
@@ -173,7 +174,14 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                       ),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => SignUpScreen(),
+                            ),
+                          );
+                        },
                         child: const Text(
                           'Sign Up',
                           style: TextStyle(
