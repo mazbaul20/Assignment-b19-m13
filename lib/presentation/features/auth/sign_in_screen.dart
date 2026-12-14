@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_colors.dart';
 import 'widget/email_field.dart';
 import 'widget/password_field.dart';
 
@@ -25,7 +26,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryPurple = Color(0xFF5442F5);
+    const primaryPurple = AppColors.primary;
 
     return Scaffold(
       backgroundColor: Colors.white,
