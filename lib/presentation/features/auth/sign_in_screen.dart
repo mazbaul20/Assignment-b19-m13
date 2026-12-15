@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../home/screens/add_edit_task_screen.dart';
+import '../home/screens/task_list_screen.dart';
 import 'sign_up_screen.dart';
 import 'widget/email_field.dart';
 import 'widget/password_field.dart';
@@ -86,6 +88,21 @@ class _SignInScreenState extends State<SignInScreen> {
                     child: ElevatedButton(
                       onPressed: () {
                         // Sign In action
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => TaskListScreen(
+                              onAddTaskTap: (){
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const AddEditTaskScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryPurple,
