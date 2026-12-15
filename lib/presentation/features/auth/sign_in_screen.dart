@@ -4,7 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../home/screens/add_edit_task_screen.dart';
 import '../home/screens/task_list_screen.dart';
 import 'sign_up_screen.dart';
-import 'widget/email_field.dart';
+import 'widget/custom_text_field.dart';
 import 'widget/password_field.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -71,7 +71,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     style: TextStyle(fontSize: 15, color: Color(0xFF6B7280)),
                   ),
                   const SizedBox(height: 32),
-                  EmailField(
+                  CustomTextField(
                     emailController: _emailController,
                     icon: Icons.mail_outline_rounded,
                     hintText: 'Email Address',

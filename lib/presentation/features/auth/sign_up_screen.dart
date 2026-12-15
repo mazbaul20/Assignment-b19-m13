@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
-import 'widget/email_field.dart';
+import 'widget/custom_text_field.dart';
 import 'widget/password_field.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -68,26 +68,62 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     style: TextStyle(fontSize: 15, color: Color(0xFF6B7280)),
                   ),
                   const SizedBox(height: 32),
-                  EmailField(
+                  CustomTextField(
                     emailController: _userNameController,
                     icon: Icons.person_outline_rounded,
                     hintText: 'User Name',
+                    keyboardType: TextInputType.name,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Username is required';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 14),
-                  EmailField(
+                  CustomTextField(
                     emailController: _emailController,
                     icon: Icons.mail_outline_rounded,
                     hintText: 'Email Address',
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) {
+                      final text = value?.trim() ?? '';
+                      if (text.isEmpty) {
+                        return 'Email is required';
+                      }
+                      if (!text.contains('@') || !text.contains('.')) {
+                        return 'Please enter a valid email address';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 14),
                   PasswordField(
                     passwordController: _passwordController,
                     hintText: 'Password',
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Password is required';
+                      }
+                      if (value.length < 6) {
+                        return 'Password must be at least 6 characters';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 14),
                   PasswordField(
                     passwordController: _confirmPasswordController,
                     hintText: 'Confirm Password',
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Confirm password is required';
+                      }
+                      if (value != _passwordController.text) {
+                        return 'Passwords do not match';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 18),
                   SizedBox(
@@ -95,7 +131,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     height: 50,
                     child: ElevatedButton(
                       onPressed: () {
-                        // Sign Up action
+                        if (!_formKey.currentState!.validate()) return;
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,

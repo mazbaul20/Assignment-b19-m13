@@ -7,11 +7,13 @@ class PasswordField extends StatefulWidget {
     required this.passwordController,
     required this.hintText,
     this.initialObscure = true,
+    this.validator,
   });
 
   final TextEditingController passwordController;
   final String hintText;
   final bool initialObscure;
+  final String? Function(String?)? validator;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -26,6 +28,7 @@ class _PasswordFieldState extends State<PasswordField> {
     return TextFormField(
       controller: widget.passwordController,
       obscureText: _isObscured,
+      validator: widget.validator,
       decoration: InputDecoration(
         hintText: widget.hintText,
         hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 15),
@@ -44,6 +47,7 @@ class _PasswordFieldState extends State<PasswordField> {
             _isObscured
                 ? Icons.visibility_off_outlined
                 : Icons.visibility_outlined,
+            color: Color(0xFF6B7280),
           ),
         ),
         contentPadding: const EdgeInsets.symmetric(

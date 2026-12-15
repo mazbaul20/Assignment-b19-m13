@@ -1,23 +1,28 @@
 import 'package:assignment_b19_m13/core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 
-class EmailField extends StatelessWidget {
-  const EmailField({
+class CustomTextField extends StatelessWidget {
+  const CustomTextField({
     super.key,
     required this._emailController,
     required this.icon,
     required this.hintText,
+    this.validator,
+    this.keyboardType,
   });
 
   final TextEditingController _emailController;
   final IconData icon;
   final String hintText;
+  final String? Function(String?)? validator;
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: _emailController,
-      keyboardType: TextInputType.emailAddress,
+      keyboardType: keyboardType ?? TextInputType.emailAddress,
+      validator: validator,
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 15),
