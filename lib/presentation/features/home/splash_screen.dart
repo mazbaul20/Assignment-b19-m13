@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../auth/sign_in_screen.dart';
+import 'screens/task_details_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -23,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
-        builder: (context) => SignInScreen(),
+        builder: (context) => const TaskDetailsScreen(),
       ),
           (route) => false,
     );
