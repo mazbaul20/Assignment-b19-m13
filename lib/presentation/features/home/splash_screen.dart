@@ -24,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
-        builder: (context) => const TaskDetailsScreen(),
+        builder: (context) => const SignInScreen(),
       ),
           (route) => false,
     );
