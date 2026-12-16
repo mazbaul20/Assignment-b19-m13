@@ -9,18 +9,17 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../providers/auth_provider.dart';
 import '../widget/fcm_notification_banner.dart';
 import '../widget/task_card.dart';
+import 'add_edit_task_screen.dart';
 
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({
     super.key,
     this.selectedFilter = AppConstants.filterAll,
     this.onFilterTap,
-    this.onAddTaskTap,
   });
 
   final String selectedFilter;
   final ValueChanged<String>? onFilterTap;
-  final VoidCallback? onAddTaskTap;
 
   Future<void> _onLogout(BuildContext context) async {
     final auth = context.read<AppAuthProvider>();
@@ -39,7 +38,22 @@ class TaskListScreen extends StatelessWidget {
         SnackBar(content: Text(auth.errorMessage ?? 'Failed to log out.')),
       );
     }
-  }
+  } //end method
+
+  Future<void> _onAddTaskTap(BuildContext context) async {
+    final isCreated = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const AddEditTaskScreen()),
+    );
+
+    if (!context.mounted) return;
+
+    if (isCreated == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Task created successfully!')),
+      );
+    }
+  } //end method
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +184,7 @@ class TaskListScreen extends StatelessWidget {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
-            onPressed: onAddTaskTap,
+            onPressed: ()=>_onAddTaskTap(context),
             icon: const Icon(Icons.add_rounded),
             label: const Text(
               'New Task',

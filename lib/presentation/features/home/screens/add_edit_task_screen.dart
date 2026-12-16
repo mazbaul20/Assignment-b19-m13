@@ -6,10 +6,10 @@ import '../widget/add_edit_task_form.dart';
 class AddEditTaskScreen extends StatelessWidget {
   const AddEditTaskScreen({
     super.key,
-    // this.appBarTitle = 'Add New Task',
-    // this.submitText = 'Save Task',
-    this.appBarTitle = 'Edit Task',
-    this.submitText = 'Update Task',
+    this.appBarTitle = 'Add New Task',
+    this.submitText = 'Save Task',
+    // this.appBarTitle = 'Edit Task',
+    // this.submitText = 'Update Task',
   });
 
   final String appBarTitle;
