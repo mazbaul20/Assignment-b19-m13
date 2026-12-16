@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../home/screens/add_edit_task_screen.dart';
+import '../../providers/auth_provider.dart';
 import '../home/screens/task_list_screen.dart';
 import 'sign_up_screen.dart';
 import 'widget/custom_text_field.dart';
@@ -18,7 +19,6 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -26,6 +26,33 @@ class _SignInScreenState extends State<SignInScreen> {
     _passwordController.dispose();
     super.dispose();
   }
+
+  Future<void> _onSignIn() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final auth = context.read<AppAuthProvider>();
+    final ok = await auth.login(
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
+
+    if (!mounted) return;
+
+    final message = ok
+        ? 'Login successful!'
+        : (auth.errorMessage ?? 'Login failed. Please try again.');
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+
+    if (ok) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const TaskListScreen()),
+      );
+    }
+  } //end method
 
   @override
   Widget build(BuildContext context) {
@@ -75,11 +102,31 @@ class _SignInScreenState extends State<SignInScreen> {
                     emailController: _emailController,
                     icon: Icons.mail_outline_rounded,
                     hintText: 'Email Address',
+                    validator: (value) {
+                      final text = value?.trim() ?? '';
+                      if (text.isEmpty) {
+                        return 'Email is required';
+                      }
+                      if (!text.contains('@') || !text.contains('.')) {
+                        return 'Please enter a valid email address';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 14),
                   PasswordField(
                     passwordController: _passwordController,
                     hintText: 'Password',
+                    validator: (value) {
+                      final password = value ?? '';
+                      if (password.isEmpty) {
+                        return 'Password is required';
+                      }
+                      if (password.length < 6) {
+                        return 'Password must be at least 6 characters';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 18),
                   SizedBox(
@@ -87,22 +134,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     height: 50,
                     child: ElevatedButton(
                       onPressed: () {
-                        // Sign In action
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => TaskListScreen(
-                              onAddTaskTap: (){
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const AddEditTaskScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        );
+                        _onSignIn();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryPurple,

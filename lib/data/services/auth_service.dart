@@ -23,5 +23,15 @@ class AuthService {
         'email': email.trim(),
       });
     }
-  }
+  }//end method
+
+  Future<UserCredential> loginWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    return await _auth.signInWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+  }//end method
 }

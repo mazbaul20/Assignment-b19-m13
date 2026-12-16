@@ -37,7 +37,27 @@ class AppAuthProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
-  }
+  } //end method
+
+  Future<bool> login({required String email, required String password}) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _authService.loginWithEmail(email: email, password: password);
+      return true;
+    } on FirebaseAuthException catch (e) {
+      _errorMessage = _mapFirebaseError(e);
+      return false;
+    } catch (_) {
+      _errorMessage = 'Something went wrong. Please try again.';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  } //end method
 
   String _mapFirebaseError(FirebaseAuthException e) {
     switch (e.code) {
@@ -47,10 +67,18 @@ class AppAuthProvider extends ChangeNotifier {
         return 'Password must be at least 6 characters long.';
       case 'invalid-email':
         return 'Please enter a valid email address.';
+      case 'user-not-found':
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'Invalid email or password.';
+      case 'user-disabled':
+        return 'This account has been disabled.';
+      case 'too-many-requests':
+        return 'Too many attempts. Please try again later.';
       case 'network-request-failed':
         return 'Network error. Please check your internet connection.';
       default:
-        return e.message ?? 'Registration failed. Please try again.';
+        return e.message ?? 'Authentication failed. Please try again.';
     }
-  }
+  } // end method
 }

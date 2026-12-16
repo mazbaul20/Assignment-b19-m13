@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import 'package:assignment_b19_m13/presentation/features/auth/sign_in_screen.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
