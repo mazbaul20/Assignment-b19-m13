@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../auth/sign_in_screen.dart';
-import 'screens/task_details_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

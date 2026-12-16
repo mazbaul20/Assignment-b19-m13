@@ -5,7 +5,6 @@ import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'data/services/auth_service.dart';
 import 'firebase_options.dart';
-import 'presentation/features/auth/sign_in_screen.dart';
 import 'presentation/features/home/screens/task_list_screen.dart';
 import 'presentation/features/home/splash_screen.dart';
 import 'package:provider/provider.dart';
@@ -45,7 +44,7 @@ class MyApp extends StatelessWidget {
             return const TaskListScreen();
           }
 
-          return const SignInScreen();
+          return const SplashScreen();
         },
       ),
     );
