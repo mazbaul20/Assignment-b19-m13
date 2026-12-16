@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+
+import '../../data/models/task_model.dart';
+import '../../data/services/task_service.dart';
+
+class TaskProvider extends ChangeNotifier {
+  final TaskService _taskService = TaskService();
+
+  bool _isLoading = false;
+  String? _errorMessage;
+  DateTime? _selectedDate;
+  String _selectedPriority = 'Medium';
+
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+  DateTime? get selectedDate => _selectedDate;
+  String get selectedPriority => _selectedPriority;
+
+  void setPriority(String priority) {
+    _selectedPriority = priority;
+    notifyListeners();
+  }
+
+  void setDueDate(DateTime? date) {
+    _selectedDate = date;
+    notifyListeners();
+  }
+
+  void resetForm() {
+    _selectedDate = null;
+    _selectedPriority = 'Medium';
+    notifyListeners();
+  }
+
+  Future<bool> createTask(TaskModel task) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      // await Future.delayed(const Duration(seconds: 2));
+      await _taskService.addTask(task);
+      resetForm();
+      return true;
+    } catch (_) {
+      _errorMessage = 'Failed to create task. Please try again.';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+}

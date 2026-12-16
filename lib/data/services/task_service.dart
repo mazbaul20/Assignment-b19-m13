@@ -1,0 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../models/task_model.dart';
+
+class TaskService {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  CollectionReference<Map<String, dynamic>> get _tasksRef => _firestore.collection('tasks');
+
+  Future<void> addTask(TaskModel task) async {
+    await _tasksRef.add(task.toMap());
+  } //end method
+}
