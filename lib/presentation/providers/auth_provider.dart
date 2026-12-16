@@ -1,4 +1,3 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../data/services/auth_service.dart';
@@ -27,19 +26,16 @@ class AppAuthProvider extends ChangeNotifier {
         email: email,
         password: password,
       );
-      _isLoading = false;
-      notifyListeners();
       return true;
     } on FirebaseAuthException catch (e) {
       _errorMessage = _mapFirebaseError(e);
-      _isLoading = false;
-      notifyListeners();
       return false;
-    } catch (e) {
+    } catch (_) {
       _errorMessage = 'Something went wrong. Please try again.';
+      return false;
+    } finally {
       _isLoading = false;
       notifyListeners();
-      return false;
     }
   }
 

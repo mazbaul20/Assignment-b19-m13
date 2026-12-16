@@ -5,30 +5,23 @@ class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  Future<UserCredential> registerWithEmail({
+  Future<void> registerWithEmail({
     required String userName,
     required String email,
     required String password,
   }) async {
-    final trimmedName = userName.trim();
-    final trimmedEmail = email.trim();
-
-    final credential = await _auth.createUserWithEmailAndPassword(
-      email: trimmedEmail,
+    final cred = await _auth.createUserWithEmailAndPassword(
+      email: email.trim(),
       password: password,
     );
 
-    await credential.user?.updateDisplayName(trimmedName);
-
-    if (credential.user != null) {
-      await _firestore.collection('users').doc(credential.user!.uid).set({
-        'uid': credential.user!.uid,
-        'userName': trimmedName,
-        'email': trimmedEmail,
-        'createdAt': FieldValue.serverTimestamp(),
+    final user = cred.user;
+    if (user != null) {
+      await _firestore.collection('users').doc(user.uid).set({
+        'uid': user.uid,
+        'userName': userName.trim(),
+        'email': email.trim(),
       });
     }
-
-    return credential;
   }
 }

@@ -1,5 +1,8 @@
+import 'package:assignment_b19_m13/presentation/features/auth/sign_in_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../providers/auth_provider.dart';
 import 'widget/custom_text_field.dart';
 import 'widget/password_field.dart';
 
@@ -24,6 +27,34 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _onSignUp() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final auth = context.read<AppAuthProvider>();
+    final ok = await auth.register(
+      userName: _userNameController.text,
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
+
+    if (!mounted) return;
+
+    final message = ok
+        ? 'Registration successful!'
+        : (auth.errorMessage ?? 'Registration failed. Please try again.');
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+
+    if (ok) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const SignInScreen()),
+      );
+    }
   }
 
   @override
@@ -131,7 +162,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     height: 50,
                     child: ElevatedButton(
                       onPressed: () {
-                        if (!_formKey.currentState!.validate()) return;
+                        _onSignUp();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
