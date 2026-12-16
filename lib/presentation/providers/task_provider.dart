@@ -49,5 +49,7 @@ class TaskProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
-  }
+  } //end method
+
+  Stream<List<TaskModel>> get tasksStream => _taskService.getTasksStream();
 }

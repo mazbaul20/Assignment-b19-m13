@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../data/models/task_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/task_provider.dart';
 import '../widget/fcm_notification_banner.dart';
@@ -149,44 +150,52 @@ class TaskListScreen extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppConstants.paddingMD,
-                    10,
-                    AppConstants.paddingMD,
-                    96,
-                  ),
-                  children: const [
-                    TaskCard(
-                      title: 'Update Project Documentation',
-                      priority: AppConstants.priorityLow,
-                      dueDateText: 'Dec 15, 2026',
-                      isCompleted: true,
-                      isSolidBadge: false,
-                    ),
-                    SizedBox(height: 12),
-                    TaskCard(
-                      title: 'Complete Flutter Assignment',
-                      priority: AppConstants.priorityHigh,
-                      dueDateText: 'Today, 5:00 PM',
-                      isCompleted: false,
-                      isSolidBadge: true,
-                    ),
-                    SizedBox(height: 12),
-                    TaskCard(
-                      title: 'Design Push Notification Flow',
-                      priority: AppConstants.priorityMedium,
-                      dueDateText: 'Dec 13, 2026',
-                      isCompleted: false,
-                      isSolidBadge: false,
-                    ),
-                  ],
+                child: StreamBuilder<List<TaskModel>>(
+                  stream: context.read<TaskProvider>().tasksStream,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (snapshot.hasError) {
+                      return const Center(child: Text('Something went wrong!'));
+                    }
+
+                    final tasks = snapshot.data ?? [];
+
+                    if (tasks.isEmpty) {
+                      return const Center(child: Text('No tasks found.'));
+                    }
+
+                    return ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppConstants.paddingMD,
+                        10,
+                        AppConstants.paddingMD,
+                        96,
+                      ),
+                      itemCount: tasks.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final task = tasks[index];
+                        return TaskCard(
+                          title: task.title,
+                          priority: task.priority,
+                          dueDateText: task.dueDate != null
+                              ? '${task.dueDate!.day}/${task.dueDate!.month}/${task.dueDate!.year}'
+                              : 'No due date',
+                          isCompleted: task.isCompleted,
+                          isSolidBadge: task.priority == AppConstants.priorityHigh,
+                        );
+                      },
+                    );
+                  },
                 ),
               ),
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
-            onPressed: ()=>_onAddTaskTap(context),
+            onPressed: () => _onAddTaskTap(context),
             icon: const Icon(Icons.add_rounded),
             label: const Text(
               'New Task',

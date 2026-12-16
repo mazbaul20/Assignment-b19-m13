@@ -27,7 +27,7 @@ class TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(AppConstants.radiusMD),
       child: InkWell(
         onTap: onTap,
@@ -35,13 +35,14 @@ class TaskCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(AppConstants.paddingMD),
           decoration: BoxDecoration(
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppConstants.radiusMD),
             border: Border.all(color: AppColors.divider),
             boxShadow: const [
               BoxShadow(
                 color: AppColors.shadow,
-                blurRadius: 6,
-                offset: Offset(0, 2),
+                blurRadius: 10,
+                offset: Offset(0, 3),
               ),
             ],
           ),
