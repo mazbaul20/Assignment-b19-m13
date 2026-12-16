@@ -1,8 +1,12 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'data/services/auth_service.dart';
 import 'firebase_options.dart';
+import 'presentation/features/auth/sign_in_screen.dart';
+import 'presentation/features/home/screens/task_list_screen.dart';
 import 'presentation/features/home/splash_screen.dart';
 import 'package:provider/provider.dart';
 import 'presentation/providers/auth_provider.dart';
@@ -23,11 +27,27 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final authService = AuthService();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: AppConstants.appName,
       theme: AppTheme.lightTheme,
-      home: const SplashScreen(),
+      home: StreamBuilder<User?>(
+        stream: authService.authStateChanges,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          if (snapshot.hasData) {
+            return const TaskListScreen();
+          }
+
+          return const SignInScreen();
+        },
+      ),
     );
   }
 }
