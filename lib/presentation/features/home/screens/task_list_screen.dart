@@ -1,7 +1,12 @@
+import 'dart:ui';
+
+import 'package:assignment_b19_m13/presentation/features/auth/sign_in_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../providers/auth_provider.dart';
 import '../widget/fcm_notification_banner.dart';
 import '../widget/task_card.dart';
 
@@ -17,6 +22,25 @@ class TaskListScreen extends StatelessWidget {
   final ValueChanged<String>? onFilterTap;
   final VoidCallback? onAddTaskTap;
 
+  Future<void> _onLogout(BuildContext context) async {
+    final auth = context.read<AppAuthProvider>();
+    final ok = await auth.logout();
+
+    if (!context.mounted) return;
+
+    if (ok) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => SignInScreen()),
+        (route) => false,
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(auth.errorMessage ?? 'Failed to log out.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const filters = [
@@ -25,6 +49,7 @@ class TaskListScreen extends StatelessWidget {
       AppConstants.filterCompleted,
     ];
     final showBanner = false;
+    final isLoading = context.watch<AppAuthProvider>().isLoading;
 
     return Stack(
       children: [
@@ -38,7 +63,7 @@ class TaskListScreen extends StatelessWidget {
                 icon: const Icon(Icons.notifications_none_rounded),
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: () => _onLogout(context),
                 icon: const Icon(Icons.logout_rounded),
               ),
             ],
@@ -80,10 +105,12 @@ class TaskListScreen extends StatelessWidget {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color:
-                            isSelected ? AppColors.primary : AppColors.surface,
-                            borderRadius:
-                            BorderRadius.circular(AppConstants.radiusFull),
+                            color: isSelected
+                                ? AppColors.primary
+                                : AppColors.surface,
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.radiusFull,
+                            ),
                             border: Border.all(
                               color: isSelected
                                   ? AppColors.primary
@@ -151,12 +178,22 @@ class TaskListScreen extends StatelessWidget {
             ),
           ),
         ),
-        if(showBanner)
+        if (showBanner)
           const Positioned(
             top: 6,
             left: 0,
             right: 0,
             child: FcmNotificationBanner(),
+          ),
+        if (isLoading)
+          Positioned.fill(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+              child: Container(
+                color: Colors.black26,
+                child: const Center(child: CircularProgressIndicator()),
+              ),
+            ),
           ),
       ],
     );

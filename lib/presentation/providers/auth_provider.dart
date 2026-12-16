@@ -59,6 +59,23 @@ class AppAuthProvider extends ChangeNotifier {
     }
   } //end method
 
+  Future<bool> logout() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _authService.logout();
+      return true;
+    } catch (_) {
+      _errorMessage = 'Failed to log out. Please try again.';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  } //end method
+
   String _mapFirebaseError(FirebaseAuthException e) {
     switch (e.code) {
       case 'email-already-in-use':

@@ -25,7 +25,7 @@ class AuthService {
         'email': email.trim(),
       });
     }
-  }//end method
+  } //end method
 
   Future<UserCredential> loginWithEmail({
     required String email,
@@ -35,5 +35,9 @@ class AuthService {
       email: email.trim(),
       password: password,
     );
-  }//end method
+  } //end method
+
+  Future<void> logout() async {
+    await _auth.signOut();
+  } //end method
 }
