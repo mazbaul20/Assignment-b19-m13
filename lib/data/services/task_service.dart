@@ -13,9 +13,18 @@ class TaskService {
 
   Stream<List<TaskModel>> getTasksStream() {
     return _firestore.collection('tasks').snapshots().map((snapshot) {
-      return snapshot.docs
+      final tasks = snapshot.docs
           .map((doc) => TaskModel.fromMap(doc.id, doc.data()))
           .toList();
+
+      tasks.sort((a, b) {
+        if (a.createdAt == null && b.createdAt == null) return 0;
+        if (a.createdAt == null) return 1;
+        if (b.createdAt == null) return -1;
+        return b.createdAt!.compareTo(a.createdAt!);
+      });
+
+      return tasks;
     });
   } //end method
 
@@ -23,5 +32,5 @@ class TaskService {
     await _firestore.collection('tasks').doc(taskId).update({
       'isCompleted': isCompleted,
     });
-  } //end method
+  }//end method
 }

@@ -8,6 +8,7 @@ class TaskModel {
   final DateTime? dueDate;
   final String priority;
   final bool isCompleted;
+  final DateTime? createdAt;
 
   TaskModel({
     required this.id,
@@ -17,6 +18,7 @@ class TaskModel {
     this.dueDate,
     this.priority = 'Medium',
     this.isCompleted = false,
+    this.createdAt,
   });
 
   Map<String, dynamic> toMap() {
@@ -27,11 +29,15 @@ class TaskModel {
       'dueDate': dueDate != null ? Timestamp.fromDate(dueDate!) : null,
       'priority': priority,
       'isCompleted': isCompleted,
+      'createdAt': createdAt != null
+          ? Timestamp.fromDate(createdAt!)
+          : FieldValue.serverTimestamp(),
     };
   }
 
   factory TaskModel.fromMap(String id, Map<String, dynamic> map) {
     final rawDate = map['dueDate'];
+    final rawCreatedAt = map['createdAt'];
     return TaskModel(
       id: id,
       userId: map['userId'] ?? '',
@@ -40,6 +46,7 @@ class TaskModel {
       dueDate: rawDate is Timestamp ? rawDate.toDate() : null,
       priority: map['priority'] ?? 'Medium',
       isCompleted: map['isCompleted'] ?? false,
+      createdAt: rawCreatedAt is Timestamp ? rawCreatedAt.toDate() : null,
     );
   }
 }
