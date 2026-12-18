@@ -7,6 +7,7 @@ import '../../../../data/models/task_model.dart';
 import '../../../providers/task_provider.dart';
 import '../widget/fcm_notification_banner.dart';
 import '../widget/priority_badge.dart';
+import 'package:intl/intl.dart';
 
 class TaskDetailsScreen extends StatelessWidget {
   const TaskDetailsScreen({
@@ -31,6 +32,16 @@ class TaskDetailsScreen extends StatelessWidget {
   String _formatDate(DateTime? date, {required String prefix}) {
     if (date == null) return '$prefix: Not set';
     return '$prefix: ${date.day}/${date.month}/${date.year}';
+  }
+
+  String _formatDueDate(DateTime? date) {
+    if (date == null) return 'Due: Not set';
+    return 'Due: ${DateFormat('MMM d, y, h:mm a').format(date)}';
+  }
+
+  String _formatCreatedDate(DateTime? date) {
+    if (date == null) return 'Created: Not available';
+    return 'Created: ${DateFormat('MMM d, y').format(date)}';
   }
 
   @override
@@ -189,7 +200,7 @@ class TaskDetailsScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    _formatDate(task.dueDate, prefix: 'Due'),
+                                    _formatDueDate(task.dueDate),
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w400,
@@ -210,9 +221,8 @@ class TaskDetailsScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    _formatDate(
+                                    _formatCreatedDate(
                                       task.createdAt,
-                                      prefix: 'Created',
                                     ),
                                     style: const TextStyle(
                                       fontSize: 15,
