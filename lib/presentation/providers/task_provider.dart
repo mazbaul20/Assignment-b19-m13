@@ -92,4 +92,22 @@ class TaskProvider extends ChangeNotifier {
       return false;
     }
   } //end method
+
+  Future<bool> deleteTask(String taskId) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _taskService.deleteTask(taskId);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Failed to delete task: $e';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  } //end method
 }

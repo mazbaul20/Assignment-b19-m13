@@ -44,4 +44,8 @@ class TaskService {
   Future<void> updateTask(TaskModel task) async {
     await _tasksRef.doc(task.id).update(task.toMap());
   } //end method
+
+  Future<void> deleteTask(String taskId) async {
+    await _tasksRef.doc(taskId).delete();
+  } //end method
 }

@@ -221,8 +221,69 @@ class TaskListScreen extends StatelessWidget {
                                       ),
                                     );
                                   },
-                                  onDeleteTap: (currentTask) {
-                                    // Delete dialog + deleteTask
+                                  onDeleteTap: (currentTask) async {
+                                    final shouldDelete = await showDialog<bool>(
+                                      context: detailsContext,
+                                      builder: (dialogContext) => AlertDialog(
+                                        title: const Text('Delete Task'),
+                                        content: Text(
+                                          'Are you sure you want to delete "${currentTask.title}"?',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(
+                                              dialogContext,
+                                              false,
+                                            ),
+                                            child: const Text('Cancel'),
+                                          ),
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(
+                                              dialogContext,
+                                              true,
+                                            ),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor: Colors.red,
+                                            ),
+                                            child: const Text('Delete'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+
+                                    if (shouldDelete != true ||
+                                        !detailsContext.mounted)
+                                      return;
+
+                                    final taskProvider = detailsContext
+                                        .read<TaskProvider>();
+                                    final ok = await taskProvider.deleteTask(
+                                      currentTask.id,
+                                    );
+
+                                    if (!detailsContext.mounted) return;
+
+                                    if (ok) {
+                                      Navigator.pop(detailsContext, true);
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Task deleted.'),
+                                        ),
+                                      );
+                                    } else {
+                                      ScaffoldMessenger.of(
+                                        detailsContext,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            taskProvider.errorMessage ??
+                                                'Failed to delete task.',
+                                          ),
+                                        ),
+                                      );
+                                    }
                                   },
                                 ),
                               ),
