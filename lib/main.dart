@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'data/services/auth_service.dart';
+import 'data/services/notification_service.dart';
 import 'firebase_options.dart';
 import 'presentation/features/home/screens/task_list_screen.dart';
 import 'presentation/features/home/splash_screen.dart';
@@ -14,6 +15,7 @@ import 'presentation/providers/task_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await NotificationService.instance.requestPermissionAndGetToken();
   runApp(
     MultiProvider(
       providers: [
