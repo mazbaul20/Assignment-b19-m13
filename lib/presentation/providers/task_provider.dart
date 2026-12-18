@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../data/models/task_model.dart';
 import '../../data/services/task_service.dart';
 
@@ -59,5 +60,14 @@ class TaskProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('Error toggling task status: $e');
     }
-  }//end method
+  } //end method
+
+  String _selectedFilter = AppConstants.filterAll;
+  String get selectedFilter => _selectedFilter;
+
+  void setFilter(String filter) {
+    if (_selectedFilter == filter) return;
+    _selectedFilter = filter;
+    notifyListeners();
+  } //end method
 }

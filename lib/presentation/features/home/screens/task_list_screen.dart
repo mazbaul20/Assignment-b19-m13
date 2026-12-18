@@ -16,12 +16,8 @@ import 'add_edit_task_screen.dart';
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({
     super.key,
-    this.selectedFilter = AppConstants.filterAll,
-    this.onFilterTap,
   });
 
-  final String selectedFilter;
-  final ValueChanged<String>? onFilterTap;
 
   Future<void> _onLogout(BuildContext context) async {
     final auth = context.read<AppAuthProvider>();
@@ -111,11 +107,12 @@ class TaskListScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: filters.map((filter) {
+                    final selectedFilter = context.watch<TaskProvider>().selectedFilter;
                     final isSelected = selectedFilter == filter;
                     return Padding(
                       padding: const EdgeInsets.only(right: 10),
                       child: GestureDetector(
-                        onTap: () => onFilterTap?.call(filter),
+                        onTap: () => context.read<TaskProvider>().setFilter(filter),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -161,9 +158,19 @@ class TaskListScreen extends StatelessWidget {
                       return const Center(child: Text('Something went wrong!'));
                     }
 
-                    final tasks = snapshot.data ?? [];
+                    final selectedFilter = context.watch<TaskProvider>().selectedFilter;
+                    final allTasks = snapshot.data ?? [];
 
-                    if (tasks.isEmpty) {
+                    final filteredTasks = allTasks.where((task) {
+                      if (selectedFilter == AppConstants.filterPending) {
+                        return !task.isCompleted;
+                      } else if (selectedFilter == AppConstants.filterCompleted) {
+                        return task.isCompleted;
+                      }
+                      return true;
+                    }).toList();
+
+                    if (filteredTasks.isEmpty) {
                       return const Center(child: Text('No tasks found.'));
                     }
 
@@ -174,10 +181,10 @@ class TaskListScreen extends StatelessWidget {
                         AppConstants.paddingMD,
                         96,
                       ),
-                      itemCount: tasks.length,
+                      itemCount: filteredTasks.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
-                        final task = tasks[index];
+                        final task = filteredTasks[index];
                         return TaskCard(
                           title: task.title,
                           priority: task.priority,
