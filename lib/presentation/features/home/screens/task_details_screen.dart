@@ -29,11 +29,6 @@ class TaskDetailsScreen extends StatelessWidget {
   final VoidCallback? onBannerTap;
   final VoidCallback? onBannerExpandTap;
 
-  String _formatDate(DateTime? date, {required String prefix}) {
-    if (date == null) return '$prefix: Not set';
-    return '$prefix: ${date.day}/${date.month}/${date.year}';
-  }
-
   String _formatDueDate(DateTime? date) {
     if (date == null) return 'Due: Not set';
     return 'Due: ${DateFormat('MMM d, y, h:mm a').format(date)}';
@@ -54,7 +49,8 @@ class TaskDetailsScreen extends StatelessWidget {
       builder: (context, snapshot) {
         final task = snapshot.data;
 
-        if (snapshot.connectionState == ConnectionState.waiting && task == null) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            task == null) {
           return const Scaffold(
             backgroundColor: Colors.white,
             body: Center(child: CircularProgressIndicator()),
@@ -73,8 +69,9 @@ class TaskDetailsScreen extends StatelessWidget {
         final statusText = isCompleted
             ? AppConstants.filterCompleted
             : AppConstants.filterPending;
-        final buttonText =
-        isCompleted ? 'Mark as Pending' : 'Mark as Completed';
+        final buttonText = isCompleted
+            ? 'Mark as Pending'
+            : 'Mark as Completed';
         final descriptionText = task.description.trim().isNotEmpty
             ? task.description
             : 'No description added.';
@@ -117,7 +114,7 @@ class TaskDetailsScreen extends StatelessWidget {
                               // Status & Priority Badges Row
                               Row(
                                 mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(
@@ -137,7 +134,8 @@ class TaskDetailsScreen extends StatelessWidget {
                                       children: [
                                         Icon(
                                           isCompleted
-                                              ? Icons.check_circle_outline_rounded
+                                              ? Icons
+                                                    .check_circle_outline_rounded
                                               : Icons.access_time_rounded,
                                           size: 15,
                                           color: isCompleted
@@ -147,19 +145,22 @@ class TaskDetailsScreen extends StatelessWidget {
                                         const SizedBox(width: 5),
                                         Text(
                                           statusText,
-                                          style: AppTextStyles.badgeText.copyWith(
-                                            color: isCompleted
-                                                ? AppColors.statusCompletedText
-                                                : AppColors.statusPendingText,
-                                          ),
+                                          style: AppTextStyles.badgeText
+                                              .copyWith(
+                                                color: isCompleted
+                                                    ? AppColors
+                                                          .statusCompletedText
+                                                    : AppColors
+                                                          .statusPendingText,
+                                              ),
                                         ),
                                       ],
                                     ),
                                   ),
                                   PriorityBadge(
                                     label: task.priority,
-                                    isSolid: task.priority.toLowerCase() ==
-                                        'high',
+                                    isSolid:
+                                        task.priority.toLowerCase() == 'high',
                                   ),
                                 ],
                               ),
@@ -221,9 +222,7 @@ class TaskDetailsScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    _formatCreatedDate(
-                                      task.createdAt,
-                                    ),
+                                    _formatCreatedDate(task.createdAt),
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w400,

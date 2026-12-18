@@ -208,11 +208,18 @@ class TaskListScreen extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => TaskDetailsScreen(
+                                builder: (detailsContext) => TaskDetailsScreen(
                                   taskId: task.id,
                                   initialTask: task,
                                   onEditTap: (currentTask) {
-                                    // Edit Screen
+                                    Navigator.push(
+                                      detailsContext,
+                                      MaterialPageRoute(
+                                        builder: (_) => AddEditTaskScreen(
+                                          task: currentTask,
+                                        ),
+                                      ),
+                                    );
                                   },
                                   onDeleteTap: (currentTask) {
                                     // Delete dialog + deleteTask

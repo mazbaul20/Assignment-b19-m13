@@ -8,8 +8,9 @@ import '../../../../data/models/task_model.dart';
 import '../../../providers/task_provider.dart';
 
 class AddEditTaskForm extends StatefulWidget {
-  const AddEditTaskForm({super.key, this.submitText = 'Save Task'});
+  const AddEditTaskForm({super.key, this.submitText = 'Save Task', this.task});
 
+  final TaskModel? task;
   final String submitText;
 
   @override
@@ -18,9 +19,45 @@ class AddEditTaskForm extends StatefulWidget {
 
 class _AddEditTaskFormState extends State<AddEditTaskForm> {
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _descriptionController = TextEditingController();
   final _dueDateController = TextEditingController();
+
+  late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
+
+  bool get isEditing => widget.task != null;
+
+  String _formatDateForInput(DateTime date) {
+    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final task = widget.task;
+
+    _titleController = TextEditingController(text: task?.title ?? '');
+    _descriptionController = TextEditingController(
+      text: task?.description ?? '',
+    );
+
+    if (task?.dueDate != null) {
+      _dueDateController.text = _formatDateForInput(task!.dueDate!);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final taskProvider = context.read<TaskProvider>();
+
+      if (task != null) {
+        taskProvider.setPriority(task.priority);
+        if (task.dueDate != null) {
+          taskProvider.setDueDate(task.dueDate!);
+        }
+      } else {
+        taskProvider.setPriority(AppConstants.priorityMedium);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -33,7 +70,8 @@ class _AddEditTaskFormState extends State<AddEditTaskForm> {
   Future<void> _pickDate(BuildContext context) async {
     final taskProvider = context.read<TaskProvider>();
     final now = DateTime.now();
-    DateTime tempDate = taskProvider.selectedDate ?? now;
+    DateTime tempDate =
+        taskProvider.selectedDate ?? widget.task?.dueDate ?? now;
 
     final picked = await showDialog<DateTime>(
       context: context,
@@ -79,8 +117,7 @@ class _AddEditTaskFormState extends State<AddEditTaskForm> {
     if (picked == null || !context.mounted) return;
 
     taskProvider.setDueDate(picked);
-    _dueDateController.text =
-    '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+    _dueDateController.text = _formatDateForInput(picked);
   }
 
   Future<void> _handleSubmit(BuildContext context) async {
@@ -95,17 +132,37 @@ class _AddEditTaskFormState extends State<AddEditTaskForm> {
     }
 
     final taskProvider = context.read<TaskProvider>();
-    final task = TaskModel(
-      id: '',
-      userId: userId,
-      title: _titleController.text.trim(),
-      description: _descriptionController.text.trim(),
-      dueDate: taskProvider.selectedDate,
-      priority: taskProvider.selectedPriority,
-      isCompleted: false,
-    );
 
-    final ok = await taskProvider.createTask(task);
+    bool ok;
+    if (isEditing) {
+      final oldTask = widget.task!;
+      final updatedTask = TaskModel(
+        id: oldTask.id,
+        userId: oldTask.userId,
+        title: _titleController.text.trim(),
+        description: _descriptionController.text.trim(),
+        dueDate: taskProvider.selectedDate ?? oldTask.dueDate,
+        priority: taskProvider.selectedPriority,
+        isCompleted: oldTask.isCompleted,
+        createdAt: oldTask.createdAt,
+      );
+
+      ok = await taskProvider.updateTask(updatedTask);
+    } else {
+      final newTask = TaskModel(
+        id: '',
+        userId: userId,
+        title: _titleController.text.trim(),
+        description: _descriptionController.text.trim(),
+        dueDate: taskProvider.selectedDate,
+        priority: taskProvider.selectedPriority,
+        isCompleted: false,
+        createdAt: DateTime.now(),
+      );
+
+      ok = await taskProvider.createTask(newTask);
+    }
+
     if (!context.mounted) return;
 
     if (ok) {

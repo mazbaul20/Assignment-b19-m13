@@ -74,4 +74,6 @@ class TaskProvider extends ChangeNotifier {
   Stream<TaskModel?> taskStream(String taskId) {
     return _taskService.watchTaskById(taskId);
   } //end method
+
+  updateTask(TaskModel task) async {} //end method
 }
