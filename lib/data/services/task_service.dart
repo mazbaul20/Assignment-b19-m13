@@ -32,12 +32,16 @@ class TaskService {
     await _firestore.collection('tasks').doc(taskId).update({
       'isCompleted': isCompleted,
     });
-  }//end method
+  } //end method
 
   Stream<TaskModel?> watchTaskById(String taskId) {
     return _tasksRef.doc(taskId).snapshots().map((doc) {
       if (!doc.exists || doc.data() == null) return null;
       return TaskModel.fromMap(doc.id, doc.data()!);
     });
-  }//end method
+  } //end method
+
+  Future<void> updateTask(TaskModel task) async {
+    await _tasksRef.doc(task.id).update(task.toMap());
+  } //end method
 }

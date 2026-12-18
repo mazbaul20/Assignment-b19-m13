@@ -75,5 +75,21 @@ class TaskProvider extends ChangeNotifier {
     return _taskService.watchTaskById(taskId);
   } //end method
 
-  updateTask(TaskModel task) async {} //end method
+  Future<bool> updateTask(TaskModel task) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _taskService.updateTask(task);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Failed to update task: $e';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  } //end method
 }
