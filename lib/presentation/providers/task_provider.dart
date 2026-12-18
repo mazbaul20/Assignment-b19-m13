@@ -70,4 +70,8 @@ class TaskProvider extends ChangeNotifier {
     _selectedFilter = filter;
     notifyListeners();
   } //end method
+
+  Stream<TaskModel?> taskStream(String taskId) {
+    return _taskService.watchTaskById(taskId);
+  } //end method
 }

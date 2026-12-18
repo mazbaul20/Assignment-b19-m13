@@ -12,12 +12,10 @@ import '../../../providers/task_provider.dart';
 import '../widget/fcm_notification_banner.dart';
 import '../widget/task_card.dart';
 import 'add_edit_task_screen.dart';
+import 'task_details_screen.dart';
 
 class TaskListScreen extends StatelessWidget {
-  const TaskListScreen({
-    super.key,
-  });
-
+  const TaskListScreen({super.key});
 
   Future<void> _onLogout(BuildContext context) async {
     final auth = context.read<AppAuthProvider>();
@@ -107,12 +105,15 @@ class TaskListScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: filters.map((filter) {
-                    final selectedFilter = context.watch<TaskProvider>().selectedFilter;
+                    final selectedFilter = context
+                        .watch<TaskProvider>()
+                        .selectedFilter;
                     final isSelected = selectedFilter == filter;
                     return Padding(
                       padding: const EdgeInsets.only(right: 10),
                       child: GestureDetector(
-                        onTap: () => context.read<TaskProvider>().setFilter(filter),
+                        onTap: () =>
+                            context.read<TaskProvider>().setFilter(filter),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -158,13 +159,16 @@ class TaskListScreen extends StatelessWidget {
                       return const Center(child: Text('Something went wrong!'));
                     }
 
-                    final selectedFilter = context.watch<TaskProvider>().selectedFilter;
+                    final selectedFilter = context
+                        .watch<TaskProvider>()
+                        .selectedFilter;
                     final allTasks = snapshot.data ?? [];
 
                     final filteredTasks = allTasks.where((task) {
                       if (selectedFilter == AppConstants.filterPending) {
                         return !task.isCompleted;
-                      } else if (selectedFilter == AppConstants.filterCompleted) {
+                      } else if (selectedFilter ==
+                          AppConstants.filterCompleted) {
                         return task.isCompleted;
                       }
                       return true;
@@ -192,11 +196,29 @@ class TaskListScreen extends StatelessWidget {
                               ? '${task.dueDate!.day}/${task.dueDate!.month}/${task.dueDate!.year}'
                               : 'No due date',
                           isCompleted: task.isCompleted,
-                          isSolidBadge: task.priority == AppConstants.priorityHigh,
+                          isSolidBadge:
+                              task.priority == AppConstants.priorityHigh,
                           onToggle: () {
                             context.read<TaskProvider>().toggleTaskCompleted(
                               task.id,
                               !task.isCompleted,
+                            );
+                          },
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => TaskDetailsScreen(
+                                  taskId: task.id,
+                                  initialTask: task,
+                                  onEditTap: (currentTask) {
+                                    // Edit Screen
+                                  },
+                                  onDeleteTap: (currentTask) {
+                                    // Delete dialog + deleteTask
+                                  },
+                                ),
+                              ),
                             );
                           },
                         );
