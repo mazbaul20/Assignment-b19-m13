@@ -18,4 +18,10 @@ class TaskService {
           .toList();
     });
   } //end method
+
+  Future<void> toggleTaskCompleted(String taskId, bool isCompleted) async {
+    await _firestore.collection('tasks').doc(taskId).update({
+      'isCompleted': isCompleted,
+    });
+  } //end method
 }

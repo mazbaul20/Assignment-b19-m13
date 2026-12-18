@@ -186,6 +186,12 @@ class TaskListScreen extends StatelessWidget {
                               : 'No due date',
                           isCompleted: task.isCompleted,
                           isSolidBadge: task.priority == AppConstants.priorityHigh,
+                          onToggle: () {
+                            context.read<TaskProvider>().toggleTaskCompleted(
+                              task.id,
+                              !task.isCompleted,
+                            );
+                          },
                         );
                       },
                     );

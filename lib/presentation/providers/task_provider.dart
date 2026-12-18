@@ -52,4 +52,12 @@ class TaskProvider extends ChangeNotifier {
   } //end method
 
   Stream<List<TaskModel>> get tasksStream => _taskService.getTasksStream();
+
+  Future<void> toggleTaskCompleted(String taskId, bool isCompleted) async {
+    try {
+      await _taskService.toggleTaskCompleted(taskId, isCompleted);
+    } catch (e) {
+      debugPrint('Error toggling task status: $e');
+    }
+  }//end method
 }
