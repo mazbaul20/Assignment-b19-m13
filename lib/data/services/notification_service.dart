@@ -1,6 +1,7 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('Background Message: ${message.notification?.title}');
@@ -22,7 +23,6 @@ class NotificationService {
   );
 
   Future<void> init() async {
-    // 1. Notification permission
     final settings = await _messaging.requestPermission(
       alert: true,
       badge: true,
@@ -30,11 +30,9 @@ class NotificationService {
     );
     debugPrint('Permission status: ${settings.authorizationStatus}');
 
-    const androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
+    const initSettings = InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     );
-    const initSettings = InitializationSettings(android: androidSettings);
-
     await _localNotifications.initialize(initSettings);
 
     await _localNotifications
@@ -64,10 +62,10 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
-    const androidDetails = AndroidNotificationDetails(
-      'high_importance_channel',
-      'High Importance Notifications',
-      channelDescription: 'Used for task updates and reminders.',
+    final androidDetails = AndroidNotificationDetails(
+      _channel.id,
+      _channel.name,
+      channelDescription: _channel.description,
       importance: Importance.high,
       priority: Priority.high,
     );
@@ -76,7 +74,7 @@ class NotificationService {
       id,
       title,
       body,
-      const NotificationDetails(android: androidDetails),
+      NotificationDetails(android: androidDetails),
     );
   } //end method
 }
