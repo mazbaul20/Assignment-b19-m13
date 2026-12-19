@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/task_model.dart';
 
 class TaskService {
@@ -12,20 +13,29 @@ class TaskService {
   } //end method
 
   Stream<List<TaskModel>> getTasksStream() {
-    return _firestore.collection('tasks').snapshots().map((snapshot) {
-      final tasks = snapshot.docs
-          .map((doc) => TaskModel.fromMap(doc.id, doc.data()))
-          .toList();
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      return Stream.value([]);
+    }
 
-      tasks.sort((a, b) {
-        if (a.createdAt == null && b.createdAt == null) return 0;
-        if (a.createdAt == null) return 1;
-        if (b.createdAt == null) return -1;
-        return b.createdAt!.compareTo(a.createdAt!);
-      });
+    return _firestore
+        .collection('tasks')
+        .where('userId', isEqualTo: uid)
+        .snapshots()
+        .map((snapshot) {
+          final tasks = snapshot.docs
+              .map((doc) => TaskModel.fromMap(doc.id, doc.data()))
+              .toList();
 
-      return tasks;
-    });
+          tasks.sort((a, b) {
+            if (a.createdAt == null && b.createdAt == null) return 0;
+            if (a.createdAt == null) return 1;
+            if (b.createdAt == null) return -1;
+            return b.createdAt!.compareTo(a.createdAt!);
+          });
+
+          return tasks;
+        });
   } //end method
 
   Future<void> toggleTaskCompleted(String taskId, bool isCompleted) async {
