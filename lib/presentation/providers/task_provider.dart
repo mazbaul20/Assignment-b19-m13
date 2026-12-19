@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../data/models/task_model.dart';
+import '../../data/services/notification_service.dart';
 import '../../data/services/task_service.dart';
 
 class TaskProvider extends ChangeNotifier {
@@ -42,6 +43,12 @@ class TaskProvider extends ChangeNotifier {
       // await Future.delayed(const Duration(seconds: 2));
       await _taskService.addTask(task);
       resetForm();
+      await NotificationService.instance.showLocalNotification(
+        id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        title: 'New Task',
+        body: 'You have a new task: ${task.title}',
+        payload: task.id,
+      );
       return true;
     } catch (_) {
       _errorMessage = 'Failed to create task. Please try again.';

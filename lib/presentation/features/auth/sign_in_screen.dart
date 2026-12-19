@@ -56,6 +56,24 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   } //end method
 
+  Future<void> _handleGoogleSignIn() async {
+    final authProvider = context.read<AppAuthProvider>();
+    final success = await authProvider.signInWithGoogle();
+
+    if (!mounted) return;
+
+    if (success) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const TaskListScreen()),
+      );
+    } else if (authProvider.errorMessage != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(authProvider.errorMessage!)));
+    }
+  } //end method
+
   @override
   Widget build(BuildContext context) {
     const primaryPurple = AppColors.primary;
@@ -197,9 +215,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         width: double.infinity,
                         height: 50,
                         child: OutlinedButton(
-                          onPressed: () {
-                            // Google Sign In action
-                          },
+                          onPressed: _handleGoogleSignIn,
                           style: OutlinedButton.styleFrom(
                             backgroundColor: Colors.white,
                             foregroundColor: const Color(0xFF1F2937),

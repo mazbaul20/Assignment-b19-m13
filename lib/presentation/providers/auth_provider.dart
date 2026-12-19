@@ -98,4 +98,22 @@ class AppAuthProvider extends ChangeNotifier {
         return e.message ?? 'Authentication failed. Please try again.';
     }
   } // end method
+
+  Future<bool> signInWithGoogle() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final userCredential = await _authService.signInWithGoogle();
+      _isLoading = false;
+      notifyListeners();
+      return userCredential != null;
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
+  } //end method
 }
